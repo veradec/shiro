@@ -1,6 +1,14 @@
+#pragma once
 #include <string.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <stdio.h>
+#include <sys/wait.h>
+#include <errno.h>
+#include <unistd.h>
+
+
+#define MAX_LEN 1024
 
 #define print_tokens(t)                                                        \
   for (size_t i = 0; i < t->ptr; i++) {                                        \
@@ -300,3 +308,16 @@ alias *init_alias(void) {
 
     return a;
 }
+
+alias *aliases;
+int status;
+char *username;
+char* hostname;
+tokens *PATH;
+char *last_path;
+char *shiro_history_path;
+char *shiro_config_path;
+char* home_dir;
+int pid_counter = 0;
+int pid_process_number = 0;
+tokens* env;
