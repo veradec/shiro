@@ -1,4 +1,6 @@
 #include "helper.h"
+#include <readline/history.h>
+#include <readline/readline.h>
 
 void load_config() {
   aliases = init_alias();

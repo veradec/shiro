@@ -7,7 +7,6 @@
 #include <errno.h>
 #include <unistd.h>
 
-
 #define MAX_LEN 1024
 
 #define print_tokens(t)                                                        \
