@@ -24,11 +24,7 @@
 
 #define starts_with(a, b) strncmp(a, b, strlen(b)) == 0
 
-bool StartsWith(const char *a, const char *b)
-{
-   if(strncmp(a, b, strlen(b)) == 0) return 1;
-   return 0;
-}
+#define str_cmp(a , b) strcmp(a, b) == 0
 
 // struct def
 typedef struct {
@@ -308,15 +304,20 @@ alias *init_alias(void) {
     return a;
 }
 
-alias *aliases;
+
+// GLOBAL VARIABLES
 int status;
-char *username;
-char* hostname;
-tokens *PATH;
-char *last_path;
-char *shiro_history_path;
-char *shiro_config_path;
-char* home_dir;
 int pid_counter = 0;
 int pid_process_number = 0;
+
+alias* aliases;
+
+tokens* PATH;
 tokens* env;
+
+char* username;
+char* hostname;
+char* last_path;
+char* shiro_history_path;
+char* shiro_config_path;
+char* home_dir;

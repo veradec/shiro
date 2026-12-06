@@ -80,6 +80,7 @@ void load_info() {
   // allocating for shiro_history_path
   shiro_history_path =
       malloc(sizeof(username) + sizeof("/home/.shiro_history"));
+  
   sprintf(shiro_history_path, "/home/%s/.shiro_history", username);
   read_history(shiro_history_path);
 

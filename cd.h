@@ -1,3 +1,4 @@
+#include "helper.h"
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -8,8 +9,8 @@ int cd(char *dir) {
         return -1;
     }
     
-    char target[1024];
-    char current[1024];
+    char target[MAX_LEN];
+    char current[MAX_LEN];
     
     snprintf(target, sizeof target, "%s", last_path);
     
@@ -23,18 +24,20 @@ int cd(char *dir) {
         return -1;
     }
     
-    snprintf(last_path, 1024, "%s", current);
+    snprintf(last_path, MAX_LEN, "%s", current);
     return 0;
   }
 
   dir = str_replace(dir, "~", home_dir);
 
-  getcwd(last_path, 1024);
+  getcwd(last_path, MAX_LEN);
 
   
   int res = chdir(dir);
+
   if (res != 0) {
     printf("shiro: cd: %s doesn't exist\n", dir);
   }
+  
   return (res);
 }

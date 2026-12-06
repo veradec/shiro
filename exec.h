@@ -1,3 +1,4 @@
+#include "helper.h"
 #include "where.h"
 
 char *get_path_of_executable(char *application) {
@@ -80,51 +81,73 @@ int _exec(tokens *t) {
   t = change_alias(t);
   ///////////////////
 
-  if (strcmp(t->arr[t->ptr-1], "&") == 0) {
+  if (str_cmp(t->arr[t->ptr-1], "&")) {
     t->ptr = t->ptr-1;
   }
-  
-  if (strcmp(t->arr[0], "where") == 0) {
-    if (strcmp(t->arr[1], "where") == 0) {
-      printf("shiro: where built-in command\n");
-    } else {
-      where(t->arr[1]);
-    }
-    exit(0);
+
+  if (str_cmp(t->arr[0], "if")) {
+
+  }
+  if (str_cmp(t->arr[0], "while")) {
+
+  }
+  if (str_cmp(t->arr[0], "for")) {
+    
+  }
+  if (str_cmp(t->arr[0], "do")) {
+
   }
 
-  if (strcmp(t->arr[0], "cd") == 0) {
+  if (str_cmp(t->arr[0], "where")) {
+    char *applications[] = {"where", "cd", "export", "eval", "exit"};
+
+    for (size_t i = 0; i < sizeof(applications)/sizeof(applications[0]); i++) {
+      if (strcmp(applications[i], t->arr[1]) == 0) {
+        printf("shiro: %s built-in command\n", applications[i]);
+        return 0;
+      }
+    }
+
+    char *reserved[] = {"while", "for", "if", "do"};
+
+    for (size_t i = 0; i < sizeof reserved / sizeof(reserved[0]); i++) {
+      if (strcmp(reserved[i], t->arr[1]) == 0) {
+        printf("shiro: %s - reserved keyword\n", reserved[i]);
+	return 0;
+      }
+    }
+    
+    where(t->arr[1]);
+    return 0;
+  }
+
+  if (str_cmp(t->arr[0], "cd")) {
     if (t->ptr == 1) {
       char *tmp = malloc(sizeof(username) + sizeof("/home/"));
       sprintf(tmp, "/home/%s", username);
       cd(tmp);
       } else {
       cd(t->arr[1]);
-    }
-  }
-  
-  
-  if (strcmp(t->arr[0], "exit") == 0) {
-    if (strcmp(t->arr[1], "exit") == 0) {
-      printf("shiro: exit built-in command\n");
-    }
-  }
-
-  if (strcmp(t->arr[0], "export") == 0) {
-    printf("%s", t->arr[1]);
+      }
     return 0;
   }
   
+  
+  if (str_cmp(t->arr[0], "exit")) {
+    exit(0);
+  }
 
-  if (strcmp(t->arr[0], "eval") == 0) {
+  if (str_cmp(t->arr[0], "export")) {
+    printf("%s", t->arr[1]);
+    return 0;
+  }
+
+  if (str_cmp(t->arr[0], "eval")) {
     for (size_t i = 0; i < t->ptr; i++) {
       t->arr[i] = t->arr[i + 1];
     }
-    /* print_tokens(t); */
     (_exec(t));
   }
-  
-  
   
   char *app_path = get_path_of_executable(t->arr[0]);
   if (!app_path) {
@@ -146,6 +169,7 @@ int exec(tokens *t) {
     status = _exec(t);
     status = status % 256;
     //////////
+    
   } else {
     waitpid(pid, &status, 0);
   }
