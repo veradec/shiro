@@ -24,7 +24,7 @@ int main() {
   tokens *t;
   char* prompt = get_prompt();
   load_info();
-  
+
   rl_getc_function = getc;
 
   struct sigaction sa = {0};

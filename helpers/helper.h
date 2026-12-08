@@ -36,11 +36,13 @@ char* home_dir;
 int _exec(tokens *x);
 int exec(tokens *x);
 /////
+
 tokens *split_by_whitespace(char *input) {
   tokens *t = init_tokens();
   if (t == NULL) return NULL;
 
   char *token = strtok(input, " \t\n\r");
+  bool did_it_expand = false;
   while (token != NULL) {
 
     if (strchr(token, '*')) {
@@ -54,18 +56,21 @@ tokens *split_by_whitespace(char *input) {
       } else if (rc != 0) {
 	fprintf(stderr, "glob() failed: %d\n", rc);
       } else {
+        did_it_expand = true;
 	for (size_t i = 0; i < matches.gl_pathc; ++i) {
           if (!add_token(t, matches.gl_pathv[i])) {
 	    return NULL;
           }
 	}
       }
-      
-      break;
     }
-    if (!add_token(t, token)) {
-      return NULL;
+
+    if (!did_it_expand) {
+      if (!add_token(t, token)) {
+	return NULL;
+      }
     }
+    
     token = strtok(NULL, " \t\n\r");
   }
 

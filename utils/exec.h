@@ -133,11 +133,28 @@ int _exec(tokens *t) {
     return 0;
   }
   
-  
   if (str_cmp(t->arr[0], "exit")) {
     exit(0);
   }
 
+  if (str_cmp(t->arr[0], "..")) {
+    cd("../");
+    exit(0);
+  }
+
+  if (str_cmp(t->arr[0], "...")) {
+    cd("../");
+    cd("../");
+    exit(0);
+  }
+  
+  if (str_cmp(t->arr[0], "....")) {
+
+    exit(0);
+  }
+
+
+  
   if (str_cmp(t->arr[0], "export")) {
     printf("%s", t->arr[1]);
     return 0;
