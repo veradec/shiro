@@ -6,6 +6,7 @@
 #include <unistd.h>
 #include <signal.h>
 #include <regex.h>
+#include <glob.h>
 
 // User Defined 
 #include "helper.h"
@@ -37,8 +38,8 @@ int main() {
   sigaction(SIGINT, &sa, NULL);
 
   add_token(env, "PERCENT=%");
-  add_token(env, "PORT=2222");
-
+  add_token(env, "PORT=2222");  
+  
   while (1) {
     interrupted = 0;
     prompt = get_prompt();

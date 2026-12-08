@@ -7,6 +7,8 @@
 #include <errno.h>
 #include <unistd.h>
 #include <dirent.h>
+#include <regex.h>
+#include <glob.h>
 
 #define MAX_LEN 1024
 
@@ -48,6 +50,12 @@ typedef struct {
 } alias;
 
 
+typedef struct {
+  char *prefix;
+  char *suffix;
+  char* dir;
+} kleen_pattern;
+
 // GLOBAL VARIABLES
 int status;
 int pid_counter = 0;
@@ -76,6 +84,23 @@ char *sub_string(char *str, size_t l, size_t r) {
   str_str[r] = '\0';
   return str_str;
 }
+
+/* int regex_match(const char *string, char *pattern) */
+/* { */
+/*     int    status; */
+/*     regex_t    re; */
+
+/*     if (regcomp(&re, pattern, REG_EXTENDED|REG_NOSUB) != 0) { */
+/*         return(0);      /\* Report error. *\/ */
+/*     } */
+/*     status = regexec(&re, string, (size_t) 0, NULL, 0); */
+/*     regfree(&re); */
+/*     if (status != 0) { */
+/*         return(0);      /\* Report error. *\/ */
+/*     } */
+/*     return(1); */
+/* } */
+
 
 char *str_replace(char *orig, char *rep, char *with) {
     char *result; // the return string
@@ -123,9 +148,48 @@ char *str_replace(char *orig, char *rep, char *with) {
     return result;
 }
 
-char *replace_kleen(char *input) {
-  // find *[.][extension] using regexp
-  return input;
+// Kleen
+kleen_pattern *kleen_init(char* input) {
+  kleen_pattern *k = malloc(sizeof(kleen_pattern));
+  k->dir = malloc(sizeof(k->dir));
+  k->suffix = malloc(sizeof(k->suffix));
+  k->prefix = malloc(sizeof(k->prefix));
+  if (k == NULL)
+    return NULL;
+
+  int last_slash_pos = 0;
+  for (size_t i = strlen(input) - 1; i > 0; i--) {
+    if (input[i] == '/') {
+      last_slash_pos = i;
+      printf("POS - %d\n", last_slash_pos);
+      break;
+    }
+  }
+  printf("%s\n", input);
+  printf("%*c\n", last_slash_pos+1, '^');
+
+  k->dir = sub_string(input, 0, last_slash_pos + 1);
+  k->prefix = NULL;
+  char *pattern = sub_string(input, last_slash_pos + 1, strlen(input));
+  size_t breaker = 0;
+  for (;breaker < strlen(pattern); breaker++) {
+    if (pattern[breaker] == '*') {
+      break;
+    }
+  }
+  if (pattern[0] == '*') {
+    k->prefix = NULL;
+  } else {
+    k->prefix = sub_string(pattern, 0, breaker);
+  }
+
+  if (pattern[0] == '*') {
+    k->suffix = NULL;
+  } else {
+    k->suffix = sub_string(pattern, breaker+2,strlen(pattern));
+  }
+  
+  return k;
 }
 
 // Tokens
@@ -167,29 +231,25 @@ tokens *split_by_whitespace(char *input) {
   char *token = strtok(input, " \t\n\r");
   while (token != NULL) {
     // completing kleen star
-    if (token[strlen(token) - 1] == '*') {
-      DIR* d;
+    /* char *prefix; char *suffix; */
+    
+    if (strchr(token, '*')) {
 
-      if ( strlen(token) != 1) {
-        token[strlen(token)-1] = '\0';
-	d = opendir(token);
+      glob_t matches = {0};
+      int rc = glob(token, 0, NULL, &matches);
+      
+      if (rc == GLOB_NOMATCH) {
+	printf("No matches\n");
+      } else if (rc != 0) {
+	fprintf(stderr, "glob() failed: %d\n", rc);
       } else {
-	d = opendir(".");
-      }
-      struct dirent *dir;
-      if (d) {
-        while ((dir = readdir(d)) != NULL) {
-          if (str_cmp(dir->d_name, ".") || str_cmp(dir->d_name, "..") || dir->d_name[0] == '.') {
-	    continue;
-          }
-          if (!add_token(t, dir->d_name)) {
+	for (size_t i = 0; i < matches.gl_pathc; ++i) {
+          if (!add_token(t, matches.gl_pathv[i])) {
 	    return NULL;
           }
-        }
-        closedir(d);
-      } else {
-	printf("shiro: %s doesn't exist\n", token);
+	}
       }
+      
       break;
     }
     if (!add_token(t, token)) {
