@@ -5,6 +5,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <signal.h>
+#include <regex.h>
 
 // User Defined 
 #include "helper.h"
@@ -56,6 +57,10 @@ int main() {
     }
 
     input = str_replace(input, "~", home_dir);
+
+    // find *[.][extension] using regexp
+    // input = replace_kleen(input);
+    
     input = replace_env_vars(input);
     if (strcmp(input, "exit") == 0) {
       return 0;

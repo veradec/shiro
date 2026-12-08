@@ -6,6 +6,7 @@
 #include <sys/wait.h>
 #include <errno.h>
 #include <unistd.h>
+#include <dirent.h>
 
 #define MAX_LEN 1024
 
@@ -24,7 +25,7 @@
 
 #define starts_with(a, b) strncmp(a, b, strlen(b)) == 0
 
-#define str_cmp(a , b) strcmp(a, b) == 0
+#define str_cmp(a, b) strcmp(a, b) == 0
 
 // struct def
 typedef struct {
@@ -46,9 +47,35 @@ typedef struct {
   size_t size;
 } alias;
 
+
+// GLOBAL VARIABLES
+int status;
+int pid_counter = 0;
+int pid_process_number = 0;
+
+alias* aliases;
+
+tokens* PATH;
+tokens* env;
+
+char* username;
+char* hostname;
+char* last_path;
+char* shiro_history_path;
+char* shiro_config_path;
+char* home_dir;
+
 // method def
 int _exec(tokens *x);
 int exec(tokens *x);
+
+char *sub_string(char *str, size_t l, size_t r) {
+  char* str_str = malloc(sizeof(char) * strlen(str));
+  strncpy(str_str, str + l, r);
+
+  str_str[r] = '\0';
+  return str_str;
+}
 
 char *str_replace(char *orig, char *rep, char *with) {
     char *result; // the return string
@@ -96,10 +123,12 @@ char *str_replace(char *orig, char *rep, char *with) {
     return result;
 }
 
+char *replace_kleen(char *input) {
+  // find *[.][extension] using regexp
+  return input;
+}
+
 // Tokens
-
-
-
 tokens *init_tokens(void) {
     tokens *t = malloc(sizeof *t);
     if (t == NULL) return NULL;
@@ -132,26 +161,47 @@ int add_token(tokens *t, char *token) {
 }
 
 tokens *split_by_whitespace(char *input) {
-    tokens *t = init_tokens();
-    if (t == NULL) return NULL;
+  tokens *t = init_tokens();
+  if (t == NULL) return NULL;
 
-    char *token = strtok(input, " \t\n\r");
-    while (token != NULL) {
-        if (!add_token(t, token)) {
-            return NULL;
+  char *token = strtok(input, " \t\n\r");
+  while (token != NULL) {
+    // completing kleen star
+    if (token[strlen(token) - 1] == '*') {
+      DIR* d;
+
+      if ( strlen(token) != 1) {
+        token[strlen(token)-1] = '\0';
+	d = opendir(token);
+      } else {
+	d = opendir(".");
+      }
+      struct dirent *dir;
+      if (d) {
+        while ((dir = readdir(d)) != NULL) {
+          if (str_cmp(dir->d_name, ".") || str_cmp(dir->d_name, "..") || dir->d_name[0] == '.') {
+	    continue;
+          }
+          if (!add_token(t, dir->d_name)) {
+	    return NULL;
+          }
         }
-        token = strtok(NULL, " \t\n\r");
+        closedir(d);
+      } else {
+	printf("shiro: %s doesn't exist\n", token);
+      }
+      break;
     }
+    if (!add_token(t, token)) {
+      return NULL;
+    }
+    token = strtok(NULL, " \t\n\r");
+  }
 
-    return t;
+  return t;
 }
 
-
-
-
 // Commands 
-
-
 commands *init_commands() {
   commands *c = malloc(sizeof(commands));
   if (c == NULL) {
@@ -273,8 +323,8 @@ int run_piped_commands(commands *c) {
 
     return 0;
 }
-// Alias
 
+// Alias
 int add_alias(alias *a, char *k, char *v) {
   if (a == NULL) return 0;
   if (a->ptr >= a->size) {
@@ -304,20 +354,3 @@ alias *init_alias(void) {
     return a;
 }
 
-
-// GLOBAL VARIABLES
-int status;
-int pid_counter = 0;
-int pid_process_number = 0;
-
-alias* aliases;
-
-tokens* PATH;
-tokens* env;
-
-char* username;
-char* hostname;
-char* last_path;
-char* shiro_history_path;
-char* shiro_config_path;
-char* home_dir;
