@@ -1,5 +1,6 @@
-#include "helper.h"
+#include "../helpers/helper.h"
 #include "where.h"
+#include "cd.h"
 
 char *get_path_of_executable(char *application) {
   for (size_t i = 0; i < PATH->ptr; i++) {

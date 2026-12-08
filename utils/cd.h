@@ -1,4 +1,5 @@
-#include "helper.h"
+#pragma once
+#include "../helpers/helper.h"
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>

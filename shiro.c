@@ -1,19 +1,14 @@
 #include <stdlib.h>
-#include <errno.h>
 #include <stdio.h>
 #include <stdbool.h>
 #include <string.h>
-#include <unistd.h>
-#include <signal.h>
-#include <regex.h>
 #include <glob.h>
 
 // User Defined 
-#include "helper.h"
-#include "cd.h"
-#include "exec.h"
-#include "config.h"
-#include "input.h"
+#include "./helpers/helper.h"
+#include "./utils/exec.h"
+#include "./helpers/config.h"
+#include "./helpers/input.h"
 
 static volatile sig_atomic_t interrupted = 0;
 
@@ -37,9 +32,6 @@ int main() {
   sigemptyset(&sa.sa_mask);
   sigaction(SIGINT, &sa, NULL);
 
-  add_token(env, "PERCENT=%");
-  add_token(env, "PORT=2222");  
-  
   while (1) {
     interrupted = 0;
     prompt = get_prompt();
@@ -82,7 +74,9 @@ int main() {
     }
 
     t = split_by_whitespace(input);
-    exec(t);
-    reset_arr(t);
+    if (t) {
+      exec(t);
+      reset_arr(t);
+    }
   }
 }
